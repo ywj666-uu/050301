@@ -1,0 +1,68 @@
+<view class="container">
+  <view class="search-bar">
+    <view class="search-box">
+      <icon type="search" size="16" color="#999"/>
+      <input 
+        class="search-input" 
+        placeholder="搜索教材名称、作者、ISBN" 
+        value="{{keyword}}"
+        bindinput="onSearchInput"
+        confirm-type="search"
+        bindconfirm="onSearch"
+      />
+    </view>
+    <view class="search-btn" bindtap="onSearch">搜索</view>
+  </view>
+
+  <view wx:if="{{isSearch && keyword}}" class="search-tip">
+    搜索：<text class="text-primary">"{{keyword}}"</text>，共{{books.length}}本
+  </view>
+
+  <view wx:if="{{books.length === 0 && !loading}}" class="empty-state">
+    <image src="/assets/icons/empty-book.png" mode="aspectFit" />
+    <text class="empty-text">暂无书籍</text>
+    <view wx:if="{{!isSearch}}" class="empty-action" bindtap="goToUpload">
+      快来发布第一本二手教材吧
+    </view>
+  </view>
+
+  <view wx:else class="book-list">
+    <view 
+      class="book-item card" 
+      wx:for="{{books}}" 
+      wx:key="id"
+      bindtap="goToBookDetail"
+      data-id="{{item.id}}"
+    >
+      <image class="book-cover" src="{{item.cover_image || '/assets/default-book.png'}}" mode="aspectFill" />
+      <view class="book-content">
+        <view class="book-title ellipsis-2">{{item.title}}</view>
+        <view class="book-meta">
+          <text wx:if="{{item.author}}" class="text-secondary">作者：{{item.author}}</text>
+          <text wx:if="{{item.publisher}}" class="text-secondary"> | {{item.publisher}}</text>
+        </view>
+        <view class="book-tags">
+          <text class="tag tag-warning">{{item.condition}}</text>
+          <text wx:if="{{item.edition}}" class="tag tag-primary">{{item.edition}}</text>
+        </view>
+        <view class="book-footer">
+          <view class="price-info">
+            <text class="price-text">{{item.current_price}}</text>
+            <text wx:if="{{item.original_price}}" class="original-price">¥{{item.original_price}}</text>
+          </view>
+          <view class="seller-info">
+            <text class="text-secondary">{{item.owner_name || '卖家'}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-more">
+    <text>加载中...</text>
+  </view>
+
+  <view wx:if="{{!hasMore && books.length > 0}}" class="no-more">
+    <text>没有更多了</text>
+  </view>
+</view>

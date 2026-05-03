@@ -1,0 +1,108 @@
+<view class="container">
+  <view class="header-section">
+    <view class="header-title">
+      <text>📚 我的课程</text>
+    </view>
+    <view class="add-btn" bindtap="showAddModal">
+      <icon type="plus" size="16" color="#fff"/>
+      <text>添加课程</text>
+    </view>
+  </view>
+
+  <view wx:if="{{courses.length === 0 && !loading}}" class="empty-state">
+    <image src="/assets/icons/empty-course.png" mode="aspectFit" />
+    <text class="empty-text">还没有添加课程</text>
+    <text class="empty-hint">添加课程后，系统将自动为您推荐所需教材</text>
+    <view class="empty-action" bindtap="showAddModal">
+      添加我的课程
+    </view>
+  </view>
+
+  <view wx:else class="course-list">
+    <view class="course-item card" wx:for="{{courses}}" wx:key="id">
+      <view class="course-info">
+        <view class="course-header">
+          <view class="course-code">{{item.course_code}}</view>
+          <view class="course-actions">
+            <view class="action-btn text" bindtap="viewRequiredBooks" data-id="{{item.course_id}}">
+              <text>找教材</text>
+            </view>
+            <view class="action-btn text" bindtap="removeCourse" data-id="{{item.course_id}}" data-uc-id="{{item.id}}">
+              <text>移除</text>
+            </view>
+          </view>
+        </view>
+        <view class="course-name">{{item.course_name}}</view>
+        <view class="course-meta" wx:if="{{item.academic_year || item.semester}}">
+          <text wx:if="{{item.academic_year}}">{{item.academic_year}}</text>
+          <text wx:if="{{item.semester}}"> · {{item.semester}}</text>
+        </view>
+      </view>
+      
+      <view wx:if="{{item.textbook_title}}" class="textbook-info">
+        <view class="textbook-label">所需教材：</view>
+        <view class="textbook-name">{{item.textbook_title}}</view>
+        <view wx:if="{{item.has_textbook}}" class="has-textbook-badge">
+          <icon type="success" size="14" color="#52C41A"/>
+          <text>已准备</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showAddModal}}" class="modal-mask" bindtap="hideAddModal">
+    <view class="modal-full-screen" catchtap="stopPropagation">
+      <view class="modal-header">
+        <view class="modal-close" bindtap="hideAddModal">
+          <icon type="clear" size="24" color="#333"/>
+        </view>
+        <view class="modal-title">选择课程</view>
+        <view class="modal-confirm" bindtap="confirmAddCourses">
+          确定({{selectedCourses.length}})
+        </view>
+      </view>
+      
+      <view class="modal-search">
+        <view class="search-box">
+          <icon type="search" size="16" color="#999"/>
+          <input 
+            class="search-input" 
+            placeholder="搜索课程名称、代码" 
+            value="{{searchKeyword}}"
+            bindinput="onSearchInput"
+          />
+        </view>
+      </view>
+      
+      <scroll-view class="modal-content" scroll-y>
+        <view class="course-select-list">
+          <view 
+            class="course-select-item {{selectedCourses.includes(item.id) ? 'selected' : ''}}" 
+            wx:for="{{allCourses}}" 
+            wx:key="id"
+            wx:if="{{!searchKeyword || item.name.toLowerCase().includes(searchKeyword.toLowerCase()) || item.code.toLowerCase().includes(searchKeyword.toLowerCase())}}"
+            bindtap="toggleCourse"
+            data-id="{{item.id}}"
+          >
+            <view class="select-checkbox">
+              <icon wx:if="{{selectedCourses.includes(item.id)}}" type="success" size="18" color="#07C160"/>
+              <view wx:else class="checkbox-empty"></view>
+            </view>
+            <view class="course-select-info">
+              <view class="course-select-name">{{item.name}}</view>
+              <view class="course-select-meta">
+                <text>{{item.code}}</text>
+                <text wx:if="{{item.major}}"> · {{item.major}}</text>
+                <text wx:if="{{item.grade}}"> · {{item.grade}}年级</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-container">
+    <view class="loading-text">加载中...</view>
+  </view>
+</view>

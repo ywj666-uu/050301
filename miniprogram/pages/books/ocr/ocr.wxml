@@ -1,0 +1,105 @@
+<view class="container">
+  <view wx:if="{{showTips}}" class="tips-card card">
+    <view class="tips-header">
+      <text class="tips-title">💡 使用提示</text>
+      <icon type="clear" size="18" color="#999" bindtap="hideTips"/>
+    </view>
+    <view class="tips-content">
+      <view class="tip-item">
+        <text class="tip-num">1</text>
+        <text>拍摄书籍封面，确保书名清晰可见</text>
+      </view>
+      <view class="tip-item">
+        <text class="tip-num">2</text>
+        <text>拍摄版权页或ISBN条形码</text>
+      </view>
+      <view class="tip-item">
+        <text class="tip-num">3</text>
+        <text>系统将自动识别书名、作者、ISBN等信息</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="camera-section card">
+    <view wx:if="{{!imagePath}}" class="empty-camera">
+      <view class="camera-icon">
+        <text>📷</text>
+      </view>
+      <view class="camera-hint">
+        <text>拍摄或选择书籍照片</text>
+      </view>
+      <view class="camera-actions">
+        <view class="action-btn primary" bindtap="takePhoto">
+          <icon type="success" size="18" color="#fff"/>
+          <text>拍照</text>
+        </view>
+        <view class="action-btn secondary" bindtap="chooseImage">
+          <icon type="success" size="18" color="#07C160"/>
+          <text>相册</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:else class="preview-area">
+      <view class="image-preview">
+        <image class="preview-img" src="{{imagePath}}" mode="aspectFit" />
+      </view>
+      <view wx:if="{{recognizing}}" class="recognizing-overlay">
+        <view class="loading-animation">
+          <text>识别中...</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{recognized}}" class="result-section card">
+    <view class="result-header">
+      <text class="result-title">🔍 识别结果</text>
+      <view class="confidence-badge">
+        <text>置信度 {{(confidence * 100).toFixed(0)}}%</text>
+      </view>
+    </view>
+
+    <view class="result-list">
+      <view class="result-item" wx:if="{{result.title}}">
+        <view class="result-label">书名</view>
+        <view class="result-value">{{result.title}}</view>
+      </view>
+      <view class="result-item" wx:if="{{result.isbn}}">
+        <view class="result-label">ISBN</view>
+        <view class="result-value">{{result.isbn}}</view>
+      </view>
+      <view class="result-item" wx:if="{{result.edition}}">
+        <view class="result-label">版本</view>
+        <view class="result-value">{{result.edition}}</view>
+      </view>
+      <view class="result-item" wx:if="{{result.author}}">
+        <view class="result-label">作者</view>
+        <view class="result-value">{{result.author}}</view>
+      </view>
+      <view class="result-item" wx:if="{{result.publisher}}">
+        <view class="result-label">出版社</view>
+        <view class="result-value">{{result.publisher}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{confidence < 0.7}}" class="low-confidence-tip">
+      <text>⚠️ 识别置信度较低，建议手动核对信息</text>
+    </view>
+
+    <view class="result-actions">
+      <view class="action-btn secondary" bindtap="reRecognize">
+        <text>重新识别</text>
+      </view>
+      <view class="action-btn primary" bindtap="useResult">
+        <text>使用此结果</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{imagePath && !recognized && !recognizing}}" class="retry-section">
+    <view class="action-btn secondary" bindtap="reRecognize">
+      <text>重新选择图片</text>
+    </view>
+  </view>
+</view>
