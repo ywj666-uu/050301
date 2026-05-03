@@ -1,71 +1,79 @@
 <view class="container" wx:if="{{!loading}}">
-  <view class="book-cover-section">
-    <image 
-      class="main-cover" 
-      src="{{book.cover_image || '/assets/default-book.png'}}" 
-      mode="aspectFill"
-      bindtap="previewImage"
-      data-url="{{book.cover_image}}"
-    />
-    <view class="book-status {{book.is_available ? 'available' : 'sold'}}">
-      {{book.is_available ? '可购买' : '已售出'}}
+  <view class="cover-section">
+    <view class="cover-bg"></view>
+    <view class="cover-container">
+      <image 
+        class="book-cover" 
+        src="{{book.cover_image || '/assets/default-book.png'}}" 
+        mode="aspectFill"
+        bindtap="previewImage"
+        data-url="{{book.cover_image}}"
+      />
+      <view class="status-badge {{book.is_available ? 'available' : 'sold'}}">
+        {{book.is_available ? '可购买' : '已售出'}}
+      </view>
     </view>
   </view>
 
-  <view class="book-info-section card">
-    <view class="price-row">
-      <text class="current-price">¥{{book.current_price}}</text>
-      <text wx:if="{{book.original_price}}" class="original-price">¥{{book.original_price}}</text>
-      <view wx:if="{{book.original_price}}" class="discount-badge">
-        {{(book.current_price / book.original_price * 10).toFixed(1)}}折
+  <view class="info-card">
+    <view class="price-section">
+      <view class="price-main">
+        <text class="currency">¥</text>
+        <text class="price-num">{{book.current_price}}</text>
+      </view>
+      <view wx:if="{{book.original_price}}" class="price-sub">
+        <text class="original-price">原价 ¥{{book.original_price}}</text>
+        <view class="discount-tag">
+          {{(book.current_price / book.original_price * 10).toFixed(1)}}折
+        </view>
+        <view wx:if="{{book.original_price && book.current_price}}" class="save-tag">
+          省 ¥{{(book.original_price - book.current_price).toFixed(1)}}
+        </view>
       </view>
     </view>
-    
-    <view class="title-row">
+
+    <view class="title-section">
       <text class="book-title">{{book.title}}</text>
+      <view class="condition-tag" wx:if="{{book.condition}}">
+        <text>{{book.condition}}</text>
+      </view>
     </view>
 
-    <view class="meta-grid">
-      <view class="meta-item" wx:if="{{book.author}}">
+    <view class="meta-tags" wx:if="{{book.author || book.publisher || book.edition || book.isbn}}">
+      <view class="meta-tag" wx:if="{{book.author}}">
         <text class="meta-label">作者</text>
         <text class="meta-value">{{book.author}}</text>
       </view>
-      <view class="meta-item" wx:if="{{book.publisher}}">
+      <view class="meta-tag" wx:if="{{book.publisher}}">
         <text class="meta-label">出版社</text>
         <text class="meta-value">{{book.publisher}}</text>
       </view>
-      <view class="meta-item" wx:if="{{book.edition}}">
+      <view class="meta-tag" wx:if="{{book.edition}}">
         <text class="meta-label">版本</text>
         <text class="meta-value">{{book.edition}}</text>
       </view>
-      <view class="meta-item" wx:if="{{book.isbn}}">
+      <view class="meta-tag" wx:if="{{book.isbn}}">
         <text class="meta-label">ISBN</text>
-        <text class="meta-value">{{book.isbn}}</text>
-      </view>
-      <view class="meta-item">
-        <text class="meta-label">成色</text>
-        <text class="tag tag-warning">{{book.condition}}</text>
+        <text class="meta-value isbn-text">{{book.isbn}}</text>
       </view>
     </view>
 
-    <view class="divider"></view>
-
-    <view class="description-section" wx:if="{{book.description}}">
-      <view class="section-title">书籍描述</view>
-      <view class="description-text">{{book.description}}</view>
+    <view class="desc-section" wx:if="{{book.description}}">
+      <view class="desc-label">书籍描述</view>
+      <view class="desc-content">{{book.description}}</view>
     </view>
   </view>
 
-  <view class="owner-section card" wx:if="{{!isOwner}}">
-    <view class="owner-info">
-      <view class="owner-avatar">
-        <image src="{{book.owner_avatar || '/assets/default-avatar.png'}}" mode="aspectFill" />
-      </view>
-      <view class="owner-detail">
-        <view class="owner-name">{{book.owner_name || '卖家'}}</view>
-        <view class="owner-meta" wx:if="{{book.owner_major}}">
-          <text>{{book.owner_major}}</text>
-          <text wx:if="{{book.owner_grade}}"> · {{book.owner_grade}}年级</text>
+  <view class="seller-card" wx:if="{{!isOwner}}">
+    <view class="seller-header">
+      <view class="seller-info">
+        <image class="seller-avatar" src="{{book.owner_avatar || '/assets/default-avatar.png'}}" mode="aspectFill" />
+        <view class="seller-detail">
+          <view class="seller-name">{{book.owner_name || '卖家'}}</view>
+          <view class="seller-meta" wx:if="{{book.owner_major || book.owner_grade}}">
+            <text wx:if="{{book.owner_major}}">{{book.owner_major}}</text>
+            <text wx:if="{{book.owner_grade}}"> · {{book.owner_grade}}年级</text>
+          </view>
         </view>
       </view>
       <view class="contact-btn" bindtap="showContactModal">
@@ -74,69 +82,70 @@
     </view>
   </view>
 
-  <view class="matched-section card" wx:if="{{isOwner && matchedCourses.length > 0}}">
+  <view class="light-section" wx:if="{{isOwner && matchedCourses.length > 0}}">
     <view class="section-header">
-      <text class="section-title">📚 匹配课程</text>
+      <text class="section-title">匹配课程</text>
+      <view class="section-count">{{matchedCourses.length}}门</view>
     </view>
-    <view class="matched-list">
-      <view class="matched-item" wx:for="{{matchedCourses}}" wx:key="course_id">
-        <view class="matched-info">
-          <view class="matched-name">{{item.course_name}}</view>
-          <view class="matched-code">{{item.course_code}}</view>
+    <view class="course-list">
+      <view class="course-item" wx:for="{{matchedCourses}}" wx:key="course_id">
+        <view class="course-info">
+          <view class="course-name">{{item.course_name}}</view>
+          <view class="course-code">{{item.course_code}}</view>
         </view>
-        <view class="match-score">
-          <text class="score-text">{{(item.match_score * 100).toFixed(0)}}%</text>
+        <view class="score-badge">
+          <text>{{(item.match_score * 100).toFixed(0)}}%</text>
         </view>
       </view>
     </view>
   </view>
 
-  <view class="buyers-section card" wx:if="{{isOwner && potentialBuyers.length > 0}}">
+  <view class="light-section" wx:if="{{isOwner && potentialBuyers.length > 0}}">
     <view class="section-header">
-      <text class="section-title">👥 潜在买家</text>
-      <text class="section-count">{{potentialBuyers.length}}人</text>
+      <text class="section-title">潜在买家</text>
+      <view class="section-count">{{potentialBuyers.length}}人</view>
     </view>
-    <view class="buyers-list">
+    <view class="buyer-list">
       <view class="buyer-item" wx:for="{{potentialBuyers}}" wx:key="user_id">
-        <view class="buyer-avatar">
-          <image src="/assets/default-avatar.png" mode="aspectFill" />
-        </view>
+        <image class="buyer-avatar" src="/assets/default-avatar.png" mode="aspectFill" />
         <view class="buyer-info">
           <view class="buyer-name">{{item.user_name}}</view>
-          <view class="buyer-meta">
+          <view class="buyer-meta" wx:if="{{item.user_major || item.user_grade}}">
             <text wx:if="{{item.user_major}}">{{item.user_major}}</text>
             <text wx:if="{{item.user_grade}}"> · {{item.user_grade}}年级</text>
           </view>
           <view class="buyer-course" wx:if="{{item.course_name}}">
-            需要：{{item.course_name}}
+            需教材：{{item.course_name}}
           </view>
         </view>
-        <view class="buyer-score">
-          <text class="tag tag-primary">{{(item.match_score * 100).toFixed(0)}}%匹配</text>
+        <view class="match-tag">
+          <text>{{(item.match_score * 100).toFixed(0)}}%</text>
         </view>
       </view>
     </view>
   </view>
 
-  <view class="bottom-bar">
-    <view wx:if="{{isOwner}}" class="owner-actions">
-      <view class="action-btn secondary" bindtap="calculatePrice">
+  <view class="bottom-space"></view>
+
+  <view class="float-bar">
+    <view wx:if="{{isOwner}}" class="owner-bar">
+      <view class="bar-btn secondary" bindtap="calculatePrice">
         <text>智能定价</text>
       </view>
-      <view class="action-btn secondary" bindtap="editBook">
+      <view class="bar-btn secondary" bindtap="editBook">
         <text>编辑</text>
       </view>
-      <view class="action-btn {{book.is_available ? 'warning' : 'primary'}}" bindtap="toggleAvailability">
+      <view class="bar-btn {{book.is_available ? 'warning' : 'primary'}}" bindtap="toggleAvailability">
         <text>{{book.is_available ? '下架' : '上架'}}</text>
       </view>
     </view>
     
-    <view wx:else class="buyer-actions">
-      <view class="action-btn secondary" bindtap="showContactModal">
+    <view wx:else class="buyer-bar">
+      <view class="bar-btn secondary" bindtap="showContactModal">
         <text>联系卖家</text>
       </view>
       <view 
-        class="action-btn {{book.is_available ? 'primary' : 'disabled'}}" 
+        class="bar-btn {{book.is_available ? 'primary' : 'disabled'}}" 
         bindtap="buyBook"
       >
         <text>{{book.is_available ? '立即购买' : '已售出'}}</text>
@@ -145,49 +154,66 @@
   </view>
 
   <view wx:if="{{showContactModal}}" class="modal-mask" bindtap="hideContactModal">
-    <view class="modal-content" catchtap="stopPropagation">
+    <view class="modal-sheet" catchtap="stopPropagation">
       <view class="modal-title">联系卖家</view>
-      <view class="modal-body">
-        <view class="contact-option">
-          <icon type="success" size="20" color="#07C160"/>
-          <text>发送消息</text>
+      <view class="modal-options">
+        <view class="option-item" bindtap="contactSeller">
+          <view class="option-icon chat">
+            <text>💬</text>
+          </view>
+          <text class="option-text">发送消息</text>
         </view>
-        <view class="contact-option">
-          <icon type="info" size="20" color="#1890FF"/>
-          <text>校园邮箱</text>
+        <view class="option-item">
+          <view class="option-icon mail">
+            <text>📧</text>
+          </view>
+          <text class="option-text">校园邮箱</text>
         </view>
       </view>
-      <view class="modal-actions">
-        <view class="modal-btn cancel" bindtap="hideContactModal">取消</view>
-        <view class="modal-btn confirm" bindtap="contactSeller">发送消息</view>
+      <view class="modal-cancel" bindtap="hideContactModal">
+        <text>取消</text>
       </view>
     </view>
   </view>
 
   <view wx:if="{{showPriceModal}}" class="modal-mask" bindtap="hidePriceModal">
-    <view class="modal-content" catchtap="stopPropagation">
-      <view class="modal-title">智能定价建议</view>
-      <view class="modal-body">
-        <view class="price-suggestion">
-          <text class="price-label">建议价格</text>
-          <text class="suggested-price">¥{{suggestedPrice}}</text>
+    <view class="modal-card" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-close" bindtap="hidePriceModal">✕</text>
+        <text class="modal-title">智能定价建议</text>
+        <view class="modal-placeholder"></view>
+      </view>
+      <view class="price-modal-content">
+        <view class="suggested-price-box">
+          <view class="price-label">建议售价</view>
+          <view class="price-value">
+            <text class="currency">¥</text>
+            <text class="num">{{suggestedPrice}}</text>
+          </view>
         </view>
-        <view class="price-range">
-          <text class="range-label">合理价格范围</text>
-          <text class="range-value">¥{{priceRange.min}} ~ ¥{{priceRange.max}}</text>
+        <view class="price-range-box">
+          <view class="range-item">
+            <text class="range-label">最低</text>
+            <text class="range-num">¥{{priceRange.min}}</text>
+          </view>
+          <view class="range-divider"></view>
+          <view class="range-item">
+            <text class="range-label">最高</text>
+            <text class="range-num">¥{{priceRange.max}}</text>
+          </view>
         </view>
-        <view class="price-note">
-          定价依据：原价¥{{book.original_price}} + 成色{{book.condition}}
+        <view class="price-hint">
+          基于原价 ¥{{book.original_price}} + 成色 {{book.condition}} 计算
         </view>
       </view>
       <view class="modal-actions">
-        <view class="modal-btn cancel" bindtap="hidePriceModal">取消</view>
-        <view class="modal-btn confirm" bindtap="useSuggestedPrice">使用建议价</view>
+        <view class="modal-btn secondary" bindtap="hidePriceModal">取消</view>
+        <view class="modal-btn primary" bindtap="useSuggestedPrice">使用此价格</view>
       </view>
     </view>
   </view>
 </view>
 
-<view wx:if="{{loading}}" class="loading-container">
-  <view class="loading-text">加载中...</view>
+<view wx:if="{{loading}}" class="loading-page">
+  <view class="loading-dot"></view>
 </view>
