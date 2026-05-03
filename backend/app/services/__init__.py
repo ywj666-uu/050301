@@ -4,6 +4,10 @@ from app.services.matching_service import matching_service, MatchingService
 from app.services.recommendation_service import recommendation_service, RecommendationService
 from app.services.locker_service import locker_service, LockerService
 from app.services.order_service import order_service, OrderService
+from app.services.course_mapping_service import course_mapping_service, CourseMappingService
+from app.services.book_list_service import book_list_service, BookListService
+from app.services.delivery_service import delivery_service, DeliveryService
+from app.services.notification_service import notification_service, NotificationService
 
 __all__ = [
     "ocr_service", "OCRService",
@@ -11,5 +15,9 @@ __all__ = [
     "matching_service", "MatchingService",
     "recommendation_service", "RecommendationService",
     "locker_service", "LockerService",
-    "order_service", "OrderService"
+    "order_service", "OrderService",
+    "course_mapping_service", "CourseMappingService",
+    "book_list_service", "BookListService",
+    "delivery_service", "DeliveryService",
+    "notification_service", "NotificationService"
 ]
