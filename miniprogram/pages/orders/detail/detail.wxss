@@ -1,0 +1,348 @@
+.container {
+  padding-bottom: 140rpx;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+.status-section {
+  margin: 24rpx;
+  padding: 32rpx;
+}
+
+.status-info {
+  display: flex;
+  align-items: center;
+}
+
+.status-icon {
+  font-size: 48rpx;
+  margin-right: 24rpx;
+}
+
+.status-text {
+  flex: 1;
+}
+
+.status-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.status-desc {
+  font-size: 26rpx;
+  color: #999;
+}
+
+.book-section, .locker-section, .users-section, .order-info-section {
+  margin: 0 24rpx 24rpx;
+  padding: 24rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.book-content {
+  display: flex;
+}
+
+.book-cover {
+  width: 180rpx;
+  height: 250rpx;
+  border-radius: 8rpx;
+  background-color: #f5f5f5;
+  flex-shrink: 0;
+}
+
+.book-info {
+  flex: 1;
+  margin-left: 20rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.book-title {
+  font-size: 30rpx;
+  color: #333;
+  line-height: 1.5;
+}
+
+.book-condition {
+  margin: 12rpx 0;
+}
+
+.book-price {
+  margin-top: 8rpx;
+}
+
+.locker-detail {
+  margin-bottom: 20rpx;
+}
+
+.detail-row {
+  display: flex;
+  margin-bottom: 16rpx;
+}
+
+.detail-row:last-child {
+  margin-bottom: 0;
+}
+
+.detail-label {
+  width: 100rpx;
+  font-size: 28rpx;
+  color: #999;
+  flex-shrink: 0;
+}
+
+.detail-value {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.locker-actions {
+  display: flex;
+  justify-content: center;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.action-btn {
+  padding: 20rpx 60rpx;
+  border-radius: 8rpx;
+  font-size: 30rpx;
+}
+
+.action-btn.primary {
+  background-color: #07C160;
+  color: #fff;
+}
+
+.action-btn.secondary {
+  background-color: #f5f5f5;
+  color: #333;
+}
+
+.users-list {
+  margin-top: 16rpx;
+}
+
+.user-item {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.user-item:last-child {
+  border-bottom: none;
+}
+
+.user-role {
+  margin-bottom: 12rpx;
+}
+
+.role-tag {
+  display: inline-block;
+  padding: 6rpx 16rpx;
+  border-radius: 4rpx;
+  font-size: 24rpx;
+}
+
+.role-tag.buyer {
+  background-color: rgba(7, 193, 96, 0.1);
+  color: #07C160;
+}
+
+.role-tag.seller {
+  background-color: rgba(250, 168, 48, 0.1);
+  color: #FAA830;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+}
+
+.user-name {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: bold;
+}
+
+.contact-actions {
+  display: flex;
+  margin-top: 16rpx;
+}
+
+.contact-btn {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 24rpx;
+  background-color: rgba(7, 193, 96, 0.1);
+  border-radius: 6rpx;
+  margin-right: 16rpx;
+}
+
+.contact-btn text {
+  margin-left: 8rpx;
+  font-size: 24rpx;
+  color: #07C160;
+}
+
+.info-list {
+  margin-top: 16rpx;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  font-size: 28rpx;
+  color: #999;
+}
+
+.info-value {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #fff;
+  padding: 20rpx 24rpx;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.action-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.action-row .action-btn {
+  margin-left: 20rpx;
+}
+
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal-content {
+  width: 80%;
+  max-width: 600rpx;
+  background-color: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.modal-title {
+  padding: 32rpx;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.modal-body {
+  padding: 32rpx;
+}
+
+.input-hint {
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 20rpx;
+  text-align: center;
+}
+
+.pickup-code-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20rpx;
+  background-color: #F6FFED;
+  border-radius: 8rpx;
+  margin-bottom: 20rpx;
+}
+
+.code-label {
+  font-size: 24rpx;
+  color: #52C41A;
+  margin-bottom: 8rpx;
+}
+
+.code-value {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #52C41A;
+  letter-spacing: 8rpx;
+}
+
+.code-input {
+  width: 100%;
+  padding: 24rpx;
+  background-color: #f5f5f5;
+  border-radius: 8rpx;
+  font-size: 32rpx;
+  text-align: center;
+  letter-spacing: 8rpx;
+}
+
+.modal-actions {
+  display: flex;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.modal-btn {
+  flex: 1;
+  padding: 28rpx;
+  text-align: center;
+  font-size: 30rpx;
+}
+
+.modal-btn.cancel {
+  color: #999;
+  border-right: 1rpx solid #f0f0f0;
+}
+
+.modal-btn.confirm {
+  color: #07C160;
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #999;
+}

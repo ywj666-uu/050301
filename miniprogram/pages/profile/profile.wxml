@@ -1,0 +1,142 @@
+<view class="container">
+  <view class="profile-header">
+    <view wx:if="{{isLoggedIn}}" class="user-info">
+      <image class="avatar" src="{{userInfo.avatar || '/assets/default-avatar.png'}}" mode="aspectFill" />
+      <view class="user-detail">
+        <view class="user-name">{{userInfo.name || '微信用户'}}</view>
+        <view class="user-meta">
+          <text wx:if="{{userInfo.major}}">{{userInfo.major}}</text>
+          <text wx:if="{{userInfo.grade}}"> · {{userInfo.grade}}年级</text>
+        </view>
+      </view>
+    </view>
+    
+    <view wx:else class="login-prompt" bindtap="handleLogin">
+      <view class="avatar-placeholder">
+        <text>👤</text>
+      </view>
+      <view class="login-text">
+        <text class="login-title">点击登录</text>
+        <text class="login-hint">登录后享受更多功能</text>
+      </view>
+      <icon type="success" size="16" color="#ccc"/>
+    </view>
+  </view>
+
+  <view wx:if="{{isLoggedIn}}" class="stats-section card">
+    <view class="stats-grid">
+      <view class="stats-item" bindtap="goToMyBooks">
+        <text class="stats-num">{{stats.myBooks}}</text>
+        <text class="stats-label">在售书籍</text>
+      </view>
+      <view class="stats-item" bindtap="goToMyOrders">
+        <text class="stats-num">{{stats.soldBooks}}</text>
+        <text class="stats-label">已售出</text>
+      </view>
+      <view class="stats-item" bindtap="goToMyOrders">
+        <text class="stats-num">{{stats.boughtBooks}}</text>
+        <text class="stats-label">已购买</text>
+      </view>
+      <view class="stats-item" bindtap="goToMyOrders">
+        <text class="stats-num">{{stats.myOrders}}</text>
+        <text class="stats-label">我的订单</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="menu-section card">
+    <view class="menu-header">
+      <text class="menu-title">📚 书籍管理</text>
+    </view>
+    
+    <view class="menu-list">
+      <view class="menu-item" bindtap="goToUploadBook">
+        <view class="menu-icon" style="background-color: #E6F7FF;">
+          <text>📤</text>
+        </view>
+        <view class="menu-content">
+          <text class="menu-name">发布书籍</text>
+          <text class="menu-desc">上传你的闲置教材</text>
+        </view>
+        <icon type="success" size="16" color="#ccc"/>
+      </view>
+      
+      <view class="menu-item" bindtap="goToMyBooks">
+        <view class="menu-icon" style="background-color: #F6FFED;">
+          <text>📖</text>
+        </view>
+        <view class="menu-content">
+          <text class="menu-name">我的书籍</text>
+          <text class="menu-desc">查看和管理已发布的书籍</text>
+        </view>
+        <icon type="success" size="16" color="#ccc"/>
+      </view>
+    </view>
+  </view>
+
+  <view class="menu-section card">
+    <view class="menu-header">
+      <text class="menu-title">🎓 课程与学习</text>
+    </view>
+    
+    <view class="menu-list">
+      <view class="menu-item" bindtap="goToMyCourses">
+        <view class="menu-icon" style="background-color: #FFF7E6;">
+          <text>📋</text>
+        </view>
+        <view class="menu-content">
+          <text class="menu-name">我的课程</text>
+          <text class="menu-desc">添加课程，智能推荐教材</text>
+        </view>
+        <icon type="success" size="16" color="#ccc"/>
+      </view>
+      
+      <view class="menu-item" bindtap="goToBrowseBooks">
+        <view class="menu-icon" style="background-color: #FFF1F0;">
+          <text>🔍</text>
+        </view>
+        <view class="menu-content">
+          <text class="menu-name">浏览书籍</text>
+          <text class="menu-desc">发现更多二手教材</text>
+        </view>
+        <icon type="success" size="16" color="#ccc"/>
+      </view>
+    </view>
+  </view>
+
+  <view class="menu-section card">
+    <view class="menu-header">
+      <text class="menu-title">⚙️ 其他</text>
+    </view>
+    
+    <view class="menu-list">
+      <view class="menu-item">
+        <view class="menu-icon" style="background-color: #F9F0FF;">
+          <text>📞</text>
+        </view>
+        <view class="menu-content">
+          <text class="menu-name">联系客服</text>
+          <text class="menu-desc">问题反馈与帮助</text>
+        </view>
+        <icon type="success" size="16" color="#ccc"/>
+      </view>
+      
+      <view class="menu-item">
+        <view class="menu-icon" style="background-color: #E6FFFB;">
+          <text>📄</text>
+        </view>
+        <view class="menu-content">
+          <text class="menu-name">使用协议</text>
+          <text class="menu-desc">查看用户协议</text>
+        </view>
+        <icon type="success" size="16" color="#ccc"/>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{isLoggedIn}}" class="logout-section">
+    <view class="logout-btn" bindtap="logout">
+      <text>退出登录</text>
+    </view>
+  </view>
+</view>
