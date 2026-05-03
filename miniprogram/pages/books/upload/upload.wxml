@@ -1,0 +1,182 @@
+<view class="container">
+  <view class="form-section">
+    <view class="section-header">
+      <text class="section-title">📷 书籍照片</text>
+    </view>
+    
+    <view class="cover-section">
+      <view class="section-label">封面</view>
+      <view class="cover-area">
+        <view wx:if="{{coverImage}}" class="cover-preview" bindtap="previewImage" data-url="{{coverImage}}">
+          <image class="cover-image" src="{{coverImage}}" mode="aspectFill" />
+          <view class="delete-btn" catchtap="deleteImage" data-index="-1">
+            <icon type="clear" size="20" color="#fff"/>
+          </view>
+        </view>
+        <view wx:else class="cover-upload" bindtap="chooseCoverImage">
+          <icon type="camera" size="40" color="#ccc"/>
+          <text class="upload-tip">上传封面</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="images-section">
+      <view class="section-label">其他照片（最多9张）</view>
+      <view class="images-grid">
+        <view 
+          class="image-item" 
+          wx:for="{{images}}" 
+          wx:key="*this"
+          bindtap="previewImage"
+          data-url="{{item}}"
+        >
+          <image class="preview-image" src="{{item}}" mode="aspectFill" />
+          <view class="delete-btn" catchtap="deleteImage" data-index="{{index}}">
+            <icon type="clear" size="18" color="#fff"/>
+          </view>
+        </view>
+        <view wx:if="{{images.length < 9}}" class="image-upload" bindtap="chooseImages">
+          <icon type="plus" size="36" color="#ccc"/>
+          <text class="upload-tip">添加照片</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="ocr-section">
+      <view class="ocr-hint">
+        <text>有书籍条形码？试试</text>
+        <text class="ocr-link" bindtap="goToOCR">OCR智能识别</text>
+        <text>，自动填充书籍信息</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="section-header">
+      <text class="section-title">📖 书籍信息</text>
+    </view>
+
+    <view class="form-item">
+      <view class="form-label">书名 <text class="required">*</text></view>
+      <input 
+        class="form-input" 
+        placeholder="请输入书名" 
+        value="{{formData.title}}"
+        data-field="title"
+        bindinput="inputChange"
+      />
+    </view>
+
+    <view class="form-row">
+      <view class="form-item half">
+        <view class="form-label">作者</view>
+        <input 
+          class="form-input" 
+          placeholder="请输入作者" 
+          value="{{formData.author}}"
+          data-field="author"
+          bindinput="inputChange"
+        />
+      </view>
+      <view class="form-item half">
+        <view class="form-label">出版社</view>
+        <input 
+          class="form-input" 
+          placeholder="请输入出版社" 
+          value="{{formData.publisher}}"
+          data-field="publisher"
+          bindinput="inputChange"
+        />
+      </view>
+    </view>
+
+    <view class="form-row">
+      <view class="form-item half">
+        <view class="form-label">ISBN</view>
+        <input 
+          class="form-input" 
+          placeholder="书籍ISBN号" 
+          value="{{formData.isbn}}"
+          data-field="isbn"
+          bindinput="inputChange"
+        />
+      </view>
+      <view class="form-item half">
+        <view class="form-label">版本</view>
+        <input 
+          class="form-input" 
+          placeholder="如：第7版" 
+          value="{{formData.edition}}"
+          data-field="edition"
+          bindinput="inputChange"
+        />
+      </view>
+    </view>
+
+    <view class="form-item">
+      <view class="form-label">原价 <text class="required">*</text></view>
+      <view class="price-input-wrap">
+        <text class="currency">¥</text>
+        <input 
+          class="form-input price-input" 
+          type="digit"
+          placeholder="请输入原价" 
+          value="{{formData.original_price}}"
+          data-field="original_price"
+          bindinput="inputChange"
+        />
+      </view>
+    </view>
+
+    <view wx:if="{{suggestedPrice !== null}}" class="price-suggestion">
+      <view class="suggestion-title">💰 智能定价建议</view>
+      <view class="suggestion-content">
+        <view class="suggested-price">
+          <text>建议价格：</text>
+          <text class="price-value">¥{{suggestedPrice}}</text>
+        </view>
+        <view wx:if="{{priceRange}}" class="price-range">
+          <text>合理范围：¥{{priceRange.min}} ~ ¥{{priceRange.max}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <view class="form-label">成色</view>
+      <picker 
+        mode="selector" 
+        range="{{conditions}}" 
+        range-key="label"
+        value="{{conditionIndex}}"
+        bindchange="bindConditionChange"
+      >
+        <view class="picker-value">
+          <text>{{formData.condition}}</text>
+          <icon type="success" size="12" color="#ccc"/>
+        </view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <view class="form-label">描述</view>
+      <textarea 
+        class="form-textarea" 
+        placeholder="描述书籍的使用情况，如有笔记、划线等"
+        value="{{formData.description}}"
+        data-field="description"
+        bindinput="inputChange"
+        maxlength="500"
+      />
+      <view class="char-count">{{formData.description.length}}/500</view>
+    </view>
+  </view>
+
+  <view class="submit-section">
+    <view 
+      class="submit-btn {{submitting ? 'disabled' : ''}}" 
+      bindtap="submitForm"
+    >
+      <text>{{isEdit ? '更新书籍' : '发布书籍'}}</text>
+    </view>
+  </view>
+</view>

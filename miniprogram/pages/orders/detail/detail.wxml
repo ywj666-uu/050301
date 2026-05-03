@@ -1,0 +1,196 @@
+<view class="container" wx:if="{{!loading}}">
+  <view class="status-section card">
+    <view class="status-info">
+      <text class="status-icon">
+        {{order.status === '待确认' ? '⏳' : order.status === '待取书' ? '📦' : order.status === '已入柜' ? '🔒' : order.status === '已取书' || order.status === '已完成' ? '✅' : '❌'}}
+      </text>
+      <view class="status-text">
+        <text class="status-title">{{order.status}}</text>
+        <text class="status-desc" wx:if="{{order.status === '待确认'}}">请等待卖家确认订单</text>
+        <text class="status-desc" wx:if="{{order.status === '待取书'}}">等待卖家将书籍放入快递柜</text>
+        <text class="status-desc" wx:if="{{order.status === '已入柜'}}">卖家已将书籍放入快递柜，快去取书吧</text>
+        <text class="status-desc" wx:if="{{order.status === '已取书' || order.status === '已完成'}}">交易已完成</text>
+        <text class="status-desc" wx:if="{{order.status === '已取消'}}">订单已取消</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="book-section card">
+    <view class="section-title">📚 书籍信息</view>
+    <view class="book-content">
+      <image class="book-cover" src="{{order.book_cover || '/assets/default-book.png'}}" mode="aspectFill" />
+      <view class="book-info">
+        <view class="book-title ellipsis-2">{{order.book_title}}</view>
+        <view class="book-condition">
+          <text class="tag tag-warning">{{order.book_condition}}</text>
+        </view>
+        <view class="book-price">
+          <text class="price-text">{{order.price}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="locker-section card" wx:if="{{order.locker_id}}">
+    <view class="section-title">📦 快递柜信息</view>
+    <view class="locker-info">
+      <view class="locker-detail">
+        <view class="detail-row">
+          <text class="detail-label">位置</text>
+          <text class="detail-value">{{order.locker_location}}</text>
+        </view>
+        <view class="detail-row" wx:if="{{order.locker_building}}">
+          <text class="detail-label">楼栋</text>
+          <text class="detail-value">{{order.locker_building}}</text>
+        </view>
+      </view>
+    </view>
+    
+    <view wx:if="{{isSeller && order.status === '待取书'}}" class="locker-actions">
+      <view class="action-btn primary" bindtap="showDropoffModal">
+        <text>我已存书</text>
+      </view>
+    </view>
+    
+    <view wx:if="{{isBuyer && order.status === '已入柜'}}" class="locker-actions">
+      <view class="action-btn primary" bindtap="showPickupModal">
+        <text>我已取书</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="users-section card">
+    <view class="section-title">👥 交易双方</view>
+    <view class="users-list">
+      <view class="user-item" wx:if="{{isSeller}}">
+        <view class="user-role">
+          <text class="role-tag seller">卖家（我）</text>
+        </view>
+        <view class="user-info">
+          <view class="user-name">{{order.seller_name}}</view>
+        </view>
+      </view>
+      <view class="user-item">
+        <view class="user-role">
+          <text class="role-tag {{isBuyer ? 'buyer' : ''}}">{{isBuyer ? '买家（我）' : '买家'}}</text>
+        </view>
+        <view class="user-info">
+          <view class="user-name">{{order.buyer_name}}</view>
+        </view>
+        <view wx:if="{{isSeller}}" class="contact-actions">
+          <view class="contact-btn" bindtap="callSeller">
+            <icon type="success" size="16" color="#07C160"/>
+            <text>电话</text>
+          </view>
+          <view class="contact-btn" bindtap="contactSeller">
+            <icon type="success" size="16" color="#07C160"/>
+            <text>消息</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="order-info-section card">
+    <view class="section-title">📋 订单信息</view>
+    <view class="info-list">
+      <view class="info-row">
+        <text class="info-label">订单编号</text>
+        <text class="info-value">{{order.order_no}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">下单时间</text>
+        <text class="info-value">{{order.created_at}}</text>
+      </view>
+      <view class="info-row" wx:if="{{order.seller_dropped_at}}">
+        <text class="info-label">存件时间</text>
+        <text class="info-value">{{order.seller_dropped_at}}</text>
+      </view>
+      <view class="info-row" wx:if="{{order.buyer_picked_at}}">
+        <text class="info-label">取件时间</text>
+        <text class="info-value">{{order.buyer_picked_at}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-bar" wx:if="{{order.status !== '已完成' && order.status !== '已取消'}}">
+    <view wx:if="{{isSeller}}" class="seller-actions">
+      <view wx:if="{{order.status === '待确认'}}" class="action-row">
+        <view class="action-btn secondary" bindtap="cancelOrder">
+          <text>取消订单</text>
+        </view>
+        <view class="action-btn primary" bindtap="assignLocker">
+          <text>确认并分配快递柜</text>
+        </view>
+      </view>
+      <view wx:if="{{order.status === '待取书'}}" class="action-row">
+        <view class="action-btn primary" bindtap="showDropoffModal">
+          <text>我已将书籍放入快递柜</text>
+        </view>
+      </view>
+    </view>
+    
+    <view wx:if="{{isBuyer}}" class="buyer-actions">
+      <view wx:if="{{order.status === '待确认'}}" class="action-row">
+        <view class="action-btn secondary" bindtap="cancelOrder">
+          <text>取消订单</text>
+        </view>
+      </view>
+      <view wx:if="{{order.status === '已入柜'}}" class="action-row">
+        <view class="action-btn primary" bindtap="showPickupModal">
+          <text>确认取书</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showDropoffModal}}" class="modal-mask" bindtap="hideDropoffModal">
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="modal-title">确认存书</view>
+      <view class="modal-body">
+        <view class="input-hint">请输入快递柜显示的存件码</view>
+        <input 
+          class="code-input" 
+          type="number"
+          placeholder="请输入存件码"
+          value="{{dropoffCode}}"
+          bindinput="inputDropoffCode"
+          maxlength="6"
+        />
+      </view>
+      <view class="modal-actions">
+        <view class="modal-btn cancel" bindtap="hideDropoffModal">取消</view>
+        <view class="modal-btn confirm" bindtap="confirmDropoff">确认存书</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showPickupModal}}" class="modal-mask" bindtap="hidePickupModal">
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="modal-title">确认取书</view>
+      <view class="modal-body">
+        <view class="input-hint">请输入取件码</view>
+        <view class="pickup-code-display" wx:if="{{order.pickup_code}}">
+          <text class="code-label">您的取件码：</text>
+          <text class="code-value">{{order.pickup_code}}</text>
+        </view>
+        <input 
+          class="code-input" 
+          type="number"
+          placeholder="请输入取件码确认"
+          value="{{pickupCode}}"
+          bindinput="inputPickupCode"
+          maxlength="6"
+        />
+      </view>
+      <view class="modal-actions">
+        <view class="modal-btn cancel" bindtap="hidePickupModal">取消</view>
+        <view class="modal-btn confirm" bindtap="confirmPickup">确认取书</view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<view wx:if="{{loading}}" class="loading-container">
+  <view class="loading-text">加载中...</view>
+</view>
