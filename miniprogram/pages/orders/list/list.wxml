@@ -1,0 +1,72 @@
+<view class="container">
+  <view class="tab-bar">
+    <view 
+      class="tab-item {{activeTab === item.key ? 'active' : ''}}" 
+      wx:for="{{tabs}}" 
+      wx:key="key"
+      data-tab="{{item.key}}"
+      bindtap="switchTab"
+    >
+      <text>{{item.label}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{orders.length === 0 && !loading}}" class="empty-state">
+    <image src="/assets/icons/empty-order.png" mode="aspectFit" />
+    <text class="empty-text">暂无订单</text>
+    <view class="empty-action" bindtap="goToBooks">
+      去逛逛二手书市场
+    </view>
+  </view>
+
+  <view wx:else class="order-list">
+    <view 
+      class="order-item card" 
+      wx:for="{{orders}}" 
+      wx:key="id"
+      bindtap="goToOrderDetail"
+      data-id="{{item.id}}"
+    >
+      <view class="order-header">
+        <view class="order-no">
+          <text>订单号：{{item.order_no}}</text>
+        </view>
+        <view class="status-badge {{item.status === '待确认' ? 'status-pending' : item.status === '待取书' ? 'status-confirmed' : item.status === '已入柜' ? 'status-in-locker' : item.status === '已完成' || item.status === '已取书' ? 'status-completed' : 'status-cancelled'}}">
+          {{item.status}}
+        </view>
+      </view>
+
+      <view class="order-content">
+        <image class="book-cover" src="{{item.book_cover || '/assets/default-book.png'}}" mode="aspectFill" />
+        <view class="book-info">
+          <view class="book-title ellipsis-2">{{item.book_title}}</view>
+          <view class="book-price">
+            <text class="price-text">{{item.price}}</text>
+          </view>
+          <view class="order-role">
+            <text wx:if="{{item.is_buyer}}" class="role-tag buyer">我是买家</text>
+            <text wx:else class="role-tag seller">我是卖家</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="order-footer">
+        <view class="create-time">
+          <text class="text-secondary">下单时间：{{item.created_at}}</text>
+        </view>
+        <view wx:if="{{item.status === '待确认'}}" class="order-actions">
+          <view class="action-btn small secondary" catchtap="cancelOrder">取消</view>
+          <view class="action-btn small primary" catchtap="confirmOrder">确认</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-more">
+    <text>加载中...</text>
+  </view>
+
+  <view wx:if="{{!hasMore && orders.length > 0}}" class="no-more">
+    <text>没有更多订单了</text>
+  </view>
+</view>

@@ -1,0 +1,15 @@
+from app.services.ocr_service import ocr_service, OCRService
+from app.services.pricing_service import pricing_service, PricingService
+from app.services.matching_service import matching_service, MatchingService
+from app.services.recommendation_service import recommendation_service, RecommendationService
+from app.services.locker_service import locker_service, LockerService
+from app.services.order_service import order_service, OrderService
+
+__all__ = [
+    "ocr_service", "OCRService",
+    "pricing_service", "PricingService",
+    "matching_service", "MatchingService",
+    "recommendation_service", "RecommendationService",
+    "locker_service", "LockerService",
+    "order_service", "OrderService"
+]

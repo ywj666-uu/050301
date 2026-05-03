@@ -1,0 +1,78 @@
+<view class="container">
+  <view class="logo-section">
+    <view class="logo-icon">
+      <text>📚</text>
+    </view>
+    <view class="logo-title">校园二手书</view>
+    <view class="logo-subtitle">智能流转平台</view>
+  </view>
+
+  <view class="features-section">
+    <view class="feature-item">
+      <view class="feature-icon" style="background-color: #E6F7FF;">
+        <text>🔍</text>
+      </view>
+      <view class="feature-text">
+        <view class="feature-title">智能OCR识别</view>
+        <view class="feature-desc">拍照识别书名、ISBN和版本</view>
+      </view>
+    </view>
+    
+    <view class="feature-item">
+      <view class="feature-icon" style="background-color: #F6FFED;">
+        <text>🎯</text>
+      </view>
+      <view class="feature-text">
+        <view class="feature-title">课程精准匹配</view>
+        <view class="feature-desc">自动匹配同专业低年级需求</view>
+      </view>
+    </view>
+    
+    <view class="feature-item">
+      <view class="feature-icon" style="background-color: #FFF7E6;">
+        <text>💰</text>
+      </view>
+      <view class="feature-text">
+        <view class="feature-title">智能定价</view>
+        <view class="feature-desc">结合新旧程度和原价计算</view>
+      </view>
+    </view>
+    
+    <view class="feature-item">
+      <view class="feature-icon" style="background-color: #FFF1F0;">
+        <text>📦</text>
+      </view>
+      <view class="feature-text">
+        <view class="feature-title">无接触交接</view>
+        <view class="feature-desc">通过校园快递柜安全交易</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="login-section">
+    <button 
+      class="login-btn {{loading ? 'disabled' : ''}}" 
+      bindtap="getUserProfile"
+      disabled="{{loading}}"
+    >
+      <view wx:if="{{!loading}}" class="btn-content">
+        <image class="wechat-icon" src="/assets/icons/wechat.png" mode="aspectFit" />
+        <text>微信一键登录</text>
+      </view>
+      <view wx:else class="btn-content">
+        <text>登录中...</text>
+      </view>
+    </button>
+    
+    <view class="agreement">
+      <text>登录即表示同意</text>
+      <text class="link">《用户协议》</text>
+      <text>和</text>
+      <text class="link">《隐私政策》</text>
+    </view>
+    
+    <view class="skip-login" bindtap="goToHome">
+      <text>先逛逛，稍后登录</text>
+    </view>
+  </view>
+</view>

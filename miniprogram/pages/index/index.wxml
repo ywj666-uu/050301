@@ -1,0 +1,163 @@
+<view class="container">
+  <view class="search-section">
+    <view class="search-box">
+      <icon type="search" size="18" color="#999"/>
+      <input 
+        class="search-input" 
+        placeholder="搜索教材名称、作者、ISBN" 
+        confirm-type="search"
+        bindconfirm="searchBook"
+      />
+    </view>
+    <view class="upload-btn" bindtap="goToUpload">
+      <icon type="plus" size="16" color="#07C160"/>
+      <text>发布</text>
+    </view>
+  </view>
+
+  <view class="banner-section">
+    <swiper class="banner-swiper" indicator-dots autoplay circular>
+      <swiper-item wx:for="{{banners}}" wx:key="id">
+        <view class="banner-item">
+          <image class="banner-image" src="{{item.image}}" mode="aspectFill" />
+          <view class="banner-text">{{item.title}}</view>
+        </view>
+      </swiper-item>
+    </swiper>
+  </view>
+
+  <view class="quick-actions">
+    <view class="action-item" bindtap="goToUpload">
+      <view class="action-icon" style="background-color: #E6F7FF;">
+        <text style="color: #1890FF;">📚</text>
+      </view>
+      <text class="action-text">上传书籍</text>
+    </view>
+    <view class="action-item" bindtap="goToMyCourses">
+      <view class="action-icon" style="background-color: #F6FFED;">
+        <text style="color: #52C41A;">📖</text>
+      </view>
+      <text class="action-text">我的课程</text>
+    </view>
+    <view class="action-item" bindtap="goToBooksList">
+      <view class="action-icon" style="background-color: #FFF7E6;">
+        <text style="color: #FF8C00;">🔍</text>
+      </view>
+      <text class="action-text">浏览书籍</text>
+    </view>
+    <view class="action-item">
+      <view class="action-icon" style="background-color: #FFF1F0;">
+        <text style="color: #FF4D4F;">📦</text>
+      </view>
+      <text class="action-text">快递柜</text>
+    </view>
+  </view>
+
+  <view wx:if="{{requiredBooks.length > 0}}" class="section">
+    <view class="section-header">
+      <text class="section-title">📋 您需要的教材</text>
+      <text class="section-more" bindtap="goToMyCourses">查看全部 ></text>
+    </view>
+    <view class="required-list">
+      <view 
+        class="required-item card" 
+        wx:for="{{requiredBooks}}" 
+        wx:key="course_id"
+      >
+        <view class="required-info">
+          <view class="course-name">{{item.course_name}}</view>
+          <view class="text-secondary required-textbook">
+            所需教材：{{item.required_textbook}}
+          </view>
+          <view wx:if="{{item.available_books.length > 0}}" class="match-hint">
+            <text class="tag tag-primary">已找到{{item.available_books.length}}本匹配书籍</text>
+          </view>
+        </view>
+        <view wx:if="{{item.available_books.length > 0}}" class="matched-books">
+          <view 
+            class="mini-book-item" 
+            wx:for="{{item.available_books}}" 
+            wx:key="book_id"
+            wx:for-item="book"
+            bindtap="goToBookDetail"
+            data-id="{{book.book_id}}"
+          >
+            <image class="mini-book-cover" src="{{book.cover_image || '/assets/default-book.png'}}" />
+            <view class="mini-book-info">
+              <view class="mini-book-title ellipsis">{{book.title}}</view>
+              <view class="price-text">{{book.price}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{recommendations.length > 0}}" class="section">
+    <view class="section-header">
+      <text class="section-title">✨ 为您推荐</text>
+      <text class="section-more" bindtap="goToBooksList">更多 ></text>
+    </view>
+    <scroll-view class="horizontal-scroll" scroll-x>
+      <view class="recommend-list">
+        <view 
+          class="recommend-item" 
+          wx:for="{{recommendations}}" 
+          wx:key="book_id"
+          bindtap="goToBookDetail"
+          data-id="{{item.book_id}}"
+        >
+          <image class="book-cover" src="{{item.cover_image || '/assets/default-book.png'}}" mode="aspectFill" />
+          <view class="book-info">
+            <view class="book-title ellipsis-2">{{item.title}}</view>
+            <view class="book-condition">
+              <text class="tag tag-warning">{{item.condition}}</text>
+            </view>
+            <view class="book-price">
+              <text class="price-text">{{item.current_price}}</text>
+              <text wx:if="{{item.original_price}}" class="original-price">¥{{item.original_price}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{newArrivals.length > 0}}" class="section">
+    <view class="section-header">
+      <text class="section-title">🆕 最新上架</text>
+      <text class="section-more" bindtap="goToBooksList">更多 ></text>
+    </view>
+    <view class="book-grid">
+      <view 
+        class="grid-book-item" 
+        wx:for="{{newArrivals}}" 
+        wx:key="book_id"
+        bindtap="goToBookDetail"
+        data-id="{{item.book_id}}"
+      >
+        <image class="grid-book-cover" src="{{item.cover_image || '/assets/default-book.png'}}" mode="aspectFill" />
+        <view class="grid-book-info">
+          <view class="grid-book-title ellipsis-2">{{item.title}}</view>
+          <view class="grid-book-price">
+            <text class="price-text">{{item.current_price}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{!hasUserInfo && !loading}}" class="login-prompt card">
+    <view class="prompt-content">
+      <text class="prompt-title">欢迎使用校园二手书平台</text>
+      <text class="prompt-desc">登录后即可享受智能推荐、教材匹配、订单管理等功能</text>
+      <view class="login-btn btn-primary" bindtap="handleLogin">
+        微信一键登录
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-container">
+    <view class="loading-text">加载中...</view>
+  </view>
+</view>
