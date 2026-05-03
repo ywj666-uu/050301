@@ -8,6 +8,10 @@ from app.services.course_mapping_service import course_mapping_service, CourseMa
 from app.services.book_list_service import book_list_service, BookListService
 from app.services.delivery_service import delivery_service, DeliveryService
 from app.services.notification_service import notification_service, NotificationService
+from app.services.intelligent_ocr_service import intelligent_ocr_service, IntelligentOCRService
+from app.services.course_knowledge_graph_service import course_knowledge_graph_service, CourseKnowledgeGraphService
+from app.services.interest_exploration_service import interest_exploration_service, InterestExplorationService
+from app.services.intelligent_delivery_service import intelligent_delivery_service, IntelligentDeliveryService
 
 __all__ = [
     "ocr_service", "OCRService",
@@ -19,5 +23,9 @@ __all__ = [
     "course_mapping_service", "CourseMappingService",
     "book_list_service", "BookListService",
     "delivery_service", "DeliveryService",
-    "notification_service", "NotificationService"
+    "notification_service", "NotificationService",
+    "intelligent_ocr_service", "IntelligentOCRService",
+    "course_knowledge_graph_service", "CourseKnowledgeGraphService",
+    "interest_exploration_service", "InterestExplorationService",
+    "intelligent_delivery_service", "IntelligentDeliveryService"
 ]

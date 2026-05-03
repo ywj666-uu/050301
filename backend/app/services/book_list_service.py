@@ -10,6 +10,7 @@ from app.db.models import (
     BlindBoxOrder, BlindBoxOrderItem, OrderStatus,
     PushNotification, PushNotificationType
 )
+from app.services.interest_exploration_service import interest_exploration_service
 import logging
 
 logger = logging.getLogger(__name__)
@@ -339,7 +340,7 @@ class BookListService:
         buyer: User,
         contact_phone: Optional[str] = None,
         preferred_locker_id: Optional[int] = None
-    ) -> BlindBoxOrder:
+    ) -> Dict[str, Any]:
         book_list = db.query(BookList).filter(
             BookList.id == book_list_id,
             BookList.is_blind_box == True,
@@ -361,14 +362,32 @@ class BookListService:
         ).all()
         
         if len(available_items) < book_list.min_books_count:
-            raise ValueError('盲盒书籍不足')
+            raise ValueError(f'盲盒书籍不足，需要至少{book_list.min_books_count}本')
         
-        books_to_select = min(
-            random.randint(book_list.min_books_count, book_list.max_books_count),
-            len(available_items)
-        )
-        
-        selected_items = random.sample(available_items, books_to_select)
+        try:
+            selected_items, selection_metrics = interest_exploration_service.select_books_for_blind_box(
+                db=db,
+                book_list=book_list,
+                buyer=buyer,
+                min_count=book_list.min_books_count,
+                max_count=book_list.max_books_count
+            )
+            
+            logger.info(f'使用兴趣探索模型为用户 {buyer.id} 选择了 {len(selected_items)} 本书')
+        except Exception as e:
+            logger.warning(f'兴趣探索模型失败，使用随机选择: {str(e)}')
+            
+            books_to_select = min(
+                random.randint(book_list.min_books_count, book_list.max_books_count),
+                len(available_items)
+            )
+            selected_items = random.sample(available_items, books_to_select)
+            selection_metrics = {
+                'total_available': len(available_items),
+                'selected_count': len(selected_items),
+                'fallback_to_random': True,
+                'error': str(e)
+            }
         
         order_no = self._generate_order_no()
         
@@ -377,7 +396,7 @@ class BookListService:
             buyer_id=buyer.id,
             book_list_id=book_list_id,
             total_price=book_list.blind_box_price,
-            actual_books_count=books_to_select,
+            actual_books_count=len(selected_items),
             status=OrderStatus.PENDING
         )
         
@@ -404,7 +423,36 @@ class BookListService:
         
         logger.info(f'用户 {buyer.id} 购买盲盒 {book_list_id}，订单 {order.id}')
         
-        return order
+        owner = db.query(User).filter(User.id == book_list.owner_id).first()
+        
+        return {
+            'order': {
+                'id': order.id,
+                'order_no': order.order_no,
+                'buyer_id': order.buyer_id,
+                'book_list_id': order.book_list_id,
+                'book_list_title': book_list.title,
+                'seller_name': owner.name if owner else None,
+                'total_price': order.total_price,
+                'actual_books_count': order.actual_books_count,
+                'status': order.status.value if order.status else None,
+                'locker_id': order.locker_id,
+                'pickup_code': order.pickup_code,
+                'created_at': order.created_at,
+                'updated_at': order.updated_at
+            },
+            'selection_metrics': selection_metrics,
+            'items': [
+                {
+                    'id': item.id,
+                    'title': item.title,
+                    'isbn': item.isbn,
+                    'author': item.author,
+                    'condition': item.condition.value if item.condition else None
+                }
+                for item in selected_items
+            ]
+        }
     
     def reveal_blind_box_items(
         self,
